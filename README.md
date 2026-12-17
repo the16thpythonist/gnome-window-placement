@@ -7,6 +7,8 @@ Press <kbd>Super</kbd>+<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>N</kbd> (meant to be 
 e.g. keyd for <kbd>Caps</kbd>+<kbd>N</kbd>). All screens go dark, the window you are placing stays a
 little lighter, and each screen shows a 3×3 key map:
 
+![Three dimmed screens, each with its 3x3 key map](docs/placement.png)
+
 | | left block | middle block | right block |
 |---|---|---|---|
 | top row | Q W E | R T Z | U I O |

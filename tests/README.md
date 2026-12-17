@@ -7,6 +7,7 @@ make test        # or: tests/run-headless.sh
 `run-headless.sh` starts a separate GNOME Shell with three virtual screens (1920x1080 on the left,
 1280x720 in the middle and on the right) and the German keyboard layout, on its own D-Bus session with
 its own settings database, data and runtime directories. Nothing in your running session changes.
+The desktop icons extension (ding) is switched off there, so screenshots never show your own desktop files.
 
 The driver in `driver/` opens GTK windows (`testwin.js`, needs `gjs` and GTK 4) and presses keys by
 their position (evdev codes) with a virtual keyboard. It checks:

@@ -29,6 +29,8 @@ MODE=user
 cat > "$TMP/session.sh" <<EOF
 gsettings set org.gnome.shell enabled-extensions "['$UUID', '$DRIVER_UUID']"
 gsettings set org.gnome.shell welcome-dialog-last-shown-version '999'
+# No desktop icons: they would show the files on your own desktop in the screenshots.
+gsettings set org.gnome.shell disabled-extensions "['ding@rastersoft.com']"
 gsettings set org.gnome.desktop.input-sources sources "[('xkb', 'de')]"
 exec gnome-shell --headless --virtual-monitor 1920x1080 --virtual-monitor 1280x720 --virtual-monitor 1280x720 --mode=$MODE --no-x11
 EOF

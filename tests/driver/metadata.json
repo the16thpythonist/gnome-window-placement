@@ -1,0 +1,7 @@
+{
+  "uuid": "window-placement-test@the16thpythonist.github.io",
+  "name": "Window Placement test driver",
+  "description": "Drives Window Placement inside a headless test shell. Not for normal use.",
+  "shell-version": ["50"],
+  "version": 1
+}

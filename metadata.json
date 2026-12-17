@@ -1,0 +1,9 @@
+{
+  "uuid": "window-placement@the16thpythonist.github.io",
+  "name": "Window Placement",
+  "description": "Put the focused window on any screen with one key. Press the shortcut (Super+Ctrl+Alt+N, e.g. sent by keyd for Caps+N): all screens go dark and each shows a 3x3 key map. The middle key fills the screen, the edge keys give the halves, the corner keys the quarters. Each screen has its own block of keys (QWE/ASD/YXC, RTZ/FGH/VBN, UIO/JKL/M,.), so one key picks screen and spot.",
+  "shell-version": ["50"],
+  "settings-schema": "org.gnome.shell.extensions.window-placement",
+  "url": "https://github.com/the16thpythonist/gnome-window-placement",
+  "version": 1
+}

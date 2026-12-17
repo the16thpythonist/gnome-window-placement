@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-2.0-or-later -->
+<schemalist>
+  <schema id="org.gnome.shell.extensions.window-placement" path="/org/gnome/shell/extensions/window-placement/">
+    <key name="show-placement" type="as">
+      <default><![CDATA[['<Super><Control><Alt>n']]]></default>
+      <summary>Shortcut that opens the placement overlay</summary>
+      <description>Meant to be sent by a key remapper, e.g. keyd for Caps+N.</description>
+    </key>
+    <key name="middle-screen" type="s">
+      <default>'builtin'</default>
+      <summary>Screen that gets the middle key block (RTZ/FGH/VBN)</summary>
+      <description>'builtin' = the laptop panel, a connector name such as 'DP-8' = that screen, '' = go by arrangement only. The other screens get the left and right blocks from left to right. If the screen is not connected, the blocks follow the arrangement.</description>
+    </key>
+    <key name="dim" type="d">
+      <range min="0" max="1"/>
+      <default>0.85</default>
+      <summary>How dark the screens get (0 = not at all, 1 = black)</summary>
+    </key>
+    <key name="window-dim" type="d">
+      <range min="0" max="1"/>
+      <default>0.6</default>
+      <summary>How dark the window being placed gets</summary>
+      <description>Lower than dim, so the window stays a bit brighter than the rest.</description>
+    </key>
+  </schema>
+</schemalist>

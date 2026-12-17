@@ -1,0 +1,41 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
+
+/* The key map of one screen. */
+.window-placement-card {
+  background-color: rgba(30, 30, 32, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 18px;
+  padding: 14px 18px 18px 18px;
+  spacing: 12px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+}
+
+/* The screen the window is on now. */
+.window-placement-card.current {
+  border: 2px solid rgba(246, 211, 45, 0.9);
+}
+
+.window-placement-title {
+  color: #ffffff;
+  font-size: 12pt;
+  font-weight: bold;
+}
+
+/* One small screen in the 3x3 map. */
+.window-placement-screen {
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 6px;
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+.window-placement-zone {
+  background-color: #f6d32d;
+  border-radius: 3px;
+}
+
+.window-placement-key {
+  color: #1c1c1c;
+  font-family: monospace;
+  font-size: 16pt;
+  font-weight: 800;
+}

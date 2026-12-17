@@ -2,7 +2,7 @@
 
 UUID := $(shell sed -n 's/.*"uuid": *"\([^"]*\)".*/\1/p' metadata.json)
 INSTALL_DIR := $(HOME)/.local/share/gnome-shell/extensions/$(UUID)
-SOURCES := metadata.json extension.js layout.js util.js stylesheet.css LICENSE
+SOURCES := metadata.json extension.js layout.js lock.js util.js stylesheet.css LICENSE
 SCHEMAS := $(wildcard schemas/*.gschema.xml)
 
 .PHONY: all install uninstall live pack test clean

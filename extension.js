@@ -15,6 +15,7 @@ import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import {getInputSourceManager} from 'resource:///org/gnome/shell/ui/status/keyboard.js';
 
 import {BLOCKS, assignBlocks, isFull, keyLabel, keyPosition, zoneRect} from './layout.js';
+import {ZoneLocks} from './lock.js';
 import {isShortcut} from './util.js';
 
 const PLACE_TYPES = new Set([
@@ -73,8 +74,10 @@ function currentXkbId() {
  * @param {number} monitor - screen index
  * @param {number} row - 0..2, see zoneRect
  * @param {number} col - 0..2
+ * @param {ZoneLocks} [locks] - holds a half or quarter in place, see lock.js
  */
-export function placeWindow(win, monitor, row, col) {
+export function placeWindow(win, monitor, row, col, locks) {
+    locks?.release(win);
     if (win.is_fullscreen())
         win.unmake_fullscreen();
     if (win.get_monitor() !== monitor)
@@ -87,13 +90,15 @@ export function placeWindow(win, monitor, row, col) {
         win.unmaximize();
     const r = zoneRect(rectOf(win.get_work_area_for_monitor(monitor)), row, col);
     win.move_resize_frame(true, r.x, r.y, r.w, r.h);
+    locks?.hold(win, r);
 }
 
 // ---------------------------------------------------------------- overlay
 
 class PlacementOverlay {
-    constructor(settings, win, onClosed) {
+    constructor(settings, locks, win, onClosed) {
         this._settings = settings;
+        this._locks = locks;
         this._window = win;
         this._onClosed = onClosed;
         this._signals = [];
@@ -237,7 +242,7 @@ class PlacementOverlay {
         const win = this._window;
         this.close();
         if (monitor !== undefined) {
-            placeWindow(win, monitor, pos.row, pos.col);
+            placeWindow(win, monitor, pos.row, pos.col, this._locks);
             win.activate(event.get_time());
         }
         return Clutter.EVENT_STOP;
@@ -265,6 +270,7 @@ class PlacementOverlay {
 export default class WindowPlacementExtension extends Extension {
     enable() {
         this._settings = this.getSettings();
+        this._locks = new ZoneLocks();
         this._overlay = null;
         Main.wm.addKeybinding('show-placement', this._settings,
             Meta.KeyBindingFlags.IGNORE_AUTOREPEAT,
@@ -276,12 +282,18 @@ export default class WindowPlacementExtension extends Extension {
         Main.wm.removeKeybinding('show-placement');
         this._overlay?.close();
         this._overlay = null;
+        this._locks.destroy();
+        this._locks = null;
         this._settings = null;
     }
 
     // Also used by the tests.
     get overlay() {
         return this._overlay;
+    }
+
+    get locks() {
+        return this._locks;
     }
 
     toggle() {
@@ -293,7 +305,7 @@ export default class WindowPlacementExtension extends Extension {
         if (!win || !PLACE_TYPES.has(win.get_window_type()) || win.get_title()?.startsWith('@!') ||
             !(win.allows_move() || win.is_fullscreen()))
             return;   // '@!' marks the Desktop Icons (DING) window
-        this._overlay = new PlacementOverlay(this._settings, win, o => {
+        this._overlay = new PlacementOverlay(this._settings, this._locks, win, o => {
             if (this._overlay === o)
                 this._overlay = null;
         });

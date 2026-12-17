@@ -9,6 +9,8 @@
 import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
 import Gio from 'gi://Gio';
+import Graphene from 'gi://Graphene';
+import Meta from 'gi://Meta';
 import Shell from 'gi://Shell';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
@@ -88,10 +90,10 @@ function findWindow(title) {
     return global.get_window_actors().map(a => a.meta_window).find(w => w.get_title() === title);
 }
 
-async function openWindow(title) {
+async function openWindow(title, argv = ['gjs', '-m', `${REPO}/tests/testwin.js`, title]) {
     const launcher = new Gio.SubprocessLauncher({flags: Gio.SubprocessFlags.NONE});
     launcher.setenv('GDK_BACKEND', 'wayland', true);
-    launcher.spawnv(['gjs', '-m', `${REPO}/tests/testwin.js`, title]);
+    launcher.spawnv(argv);
     for (let i = 0; i < 50; i++) {
         await sleep(100);
         const w = findWindow(title);
@@ -259,6 +261,8 @@ async function run() {
     check('G then fills the chosen screen', win.is_maximized() && win.get_monitor() === mons[2], fmt(rect(win)));
     settings().reset('middle-screen');
 
+    await testLock(mons);
+
     // The window goes away while the overlay is open.
     beta.activate(global.get_current_time());
     await sleep(300);
@@ -282,6 +286,90 @@ async function run() {
     keyval(Clutter.KEY_Escape);
     await sleep(300);
     check('no grab left behind', Main.modalCount === 0);
+}
+
+// A placed half or quarter stays put while the app shrinks itself (GNOME
+// Terminal snapping to whole rows), and is let go once anything else moves it.
+async function testLock(mons) {
+    const locks = () => ext().stateObj.locks;
+    const sh = await openWindow('Shrinker', ['gjs', `${REPO}/tests/shrinkwin.js`, 'Shrinker']);
+    await sleep(300);
+    sh.move_resize_frame(true, 200, 150, 800, 700);
+    sh.activate(global.get_current_time());
+    await sleep(800);
+    let before = rect(sh);
+    await sleep(1000);
+    check('control: a window only moved there shrinks itself', rect(sh).h < before.h,
+        `${fmt(before)} -> ${fmt(rect(sh))}`);
+
+    await placeWith(K.A);
+    let zone = zoneOf(sh, mons[0], 1, 0);
+    await sleep(1500);
+    check('A: a placed half stays in its zone while the app shrinks itself',
+        same(rect(sh), zone) && locks().holds(sh), `${fmt(rect(sh))} want ${fmt(zone)}`);
+    await screenshot('4-lock-half');
+
+    await placeWith(K.E);
+    zone = zoneOf(sh, mons[0], 0, 2);
+    await sleep(1500);
+    check('E: placed again, the new quarter is held', same(rect(sh), zone) && locks().holds(sh),
+        `${fmt(rect(sh))} want ${fmt(zone)}`);
+
+    sh.maximize();
+    await sleep(700);
+    check('maximizing it lets go', sh.is_maximized() && !locks().holds(sh), fmt(rect(sh)));
+    sh.unmaximize();
+    await sleep(700);
+
+    await placeWith(K.Q);
+    await sleep(800);
+    check('Q: held again', locks().holds(sh));
+    sh.move_frame(true, 300, 300);
+    await sleep(300);
+    before = rect(sh);
+    await sleep(1000);
+    check('moving it lets go, and it may change its size again',
+        !locks().holds(sh) && before.x === 300 && rect(sh).h < before.h,
+        `${fmt(before)} -> ${fmt(rect(sh))}`);
+
+    await placeWith(K.D);
+    await sleep(800);
+    check('D: held again', locks().holds(sh));
+    try {
+        sh.begin_grab_op(Meta.GrabOp.KEYBOARD_RESIZING_S,
+            global.stage.get_context().get_backend().get_pointer_sprite(global.stage), global.get_current_time(),
+            new Graphene.Point({x: 0, y: 0}));
+        await sleep(300);
+        check('starting a resize by hand lets go', !locks().holds(sh));
+        keyval(Clutter.KEY_Escape);
+        await sleep(300);
+    } catch (e) {
+        check('starting a resize by hand lets go', false, `begin_grab_op: ${e}`);
+    }
+
+    await placeWith(K.D);
+    await sleep(800);
+    await Main.extensionManager.disableExtension(UUID);
+    await sleep(300);
+    before = rect(sh);
+    await sleep(1000);
+    check('disabling the extension lets go', rect(sh).h < before.h, `${fmt(before)} -> ${fmt(rect(sh))}`);
+    await Main.extensionManager.enableExtension(UUID);
+    await sleep(300);
+    sh.delete(global.get_current_time());
+    await sleep(500);
+
+    // An app that resizes itself again right after every put-back (it does
+    // not fit, say): the lock gives up rather than loop.
+    const fight = await openWindow('Fighter', ['gjs', `${REPO}/tests/shrinkwin.js`, 'Fighter', '20']);
+    await sleep(300);
+    fight.activate(global.get_current_time());
+    await sleep(300);
+    await placeWith(K.A);
+    await sleep(2000);
+    check('an app that fights the zone right away is let go', !locks().holds(fight), fmt(rect(fight)));
+    fight.delete(global.get_current_time());
+    await sleep(500);
 }
 
 function zoneOf(win, monitor, row, col) {

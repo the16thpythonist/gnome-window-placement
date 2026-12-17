@@ -23,6 +23,12 @@ is the place on the screen:
 - corner keys: the quarters
 
 Placement keeps clear of the top bar and the dock and leaves no gaps. The window keeps the focus.
+
+A half or a quarter **stays put**: if the app later changes its own size (GNOME Terminal, for one, snaps
+its height to whole text rows and would otherwise lose a row now and then until it is tiny), the window
+goes straight back into its zone. This lasts until anything else positions the window: you drag or
+resize it, maximize, tile or fullscreen it, move it to another screen, place it again, or the screens
+change. An app that refuses the zone size again and again is let go.
 <kbd>Esc</kbd>, a click, the shortcut again or any other key closes without moving anything.
 
 Keys are taken by their **position** on the keyboard, so the blocks stay where they are with any layout.
